@@ -6,10 +6,12 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
@@ -32,6 +34,10 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#EEF5FD"));
         w.setNavigationBarColor(Color.WHITE);
+        // Barras claras: iconos oscuros para que la hora y la batería sean visibles.
+        int ui = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ui |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        w.getDecorView().setSystemUiVisibility(ui);
 
         web = new WebView(this);
         setContentView(web);
@@ -40,9 +46,15 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
 
         web.addJavascriptInterface(new VoiceBridge(), "AndroidVoice");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return !request.getUrl().toString().startsWith("file:///android_asset/");
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
@@ -165,12 +177,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (recognizer != null) recognizer.destroy();
+        if (web != null) {
+            web.removeJavascriptInterface("AndroidVoice");
+            web.destroy();
+        }
         super.onDestroy();
     }
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // La app es de una sola página: se pregunta al JS si puede regresar de pantalla.
+        web.evaluateJavascript("(typeof handleBack==='function')&&handleBack()", value -> {
+            if (!"true".equals(value)) MainActivity.super.onBackPressed();
+        });
     }
 }

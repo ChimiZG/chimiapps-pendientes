@@ -176,10 +176,22 @@ var CATS={
   pasos:['Describe lo ocurrido con el mayor detalle posible.','Con esos datos se sugiere la instancia competente.','Considera consultar a un abogado o defensoría pública.']}
 };
 
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var state={cat:null,tipo:null,step:1,data:{},prev:'home'};
 var reports=[{id:'AMX-2026-001234',tipo:'No respetan una garantía',lugar:'Tienda departamental',cat:'tiendas',fecha:'15 de octubre de 2026',desc:'Compré un producto que salió con falla y la tienda no quiere hacer válida la garantía aunque aún está vigente.',ev:3,status:'En revisión'}];
+var STORE='ayudamx.reports.v1';
+try{var saved=JSON.parse(localStorage.getItem(STORE)||'null');if(Array.isArray(saved))reports=saved}catch(e){}
+function saveReports(){try{localStorage.setItem(STORE,JSON.stringify(reports))}catch(e){}}
 
+var current='splash';
+function handleBack(){
+  if(VOZ.active)stopVoz();
+  if(current==='form'){back();return true}
+  if(current==='types'||current==='result'||current==='reports'||current==='info'||current==='profile'){go('home');return true}
+  return false;
+}
 function go(id){
+  current=id;
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
   document.getElementById('s-'+id).classList.add('on');
   var nav=document.getElementById('nav');
@@ -206,18 +218,18 @@ function renderForm(){
   document.getElementById('steps').innerHTML=h;
   var d=state.data,b='';
   if(state.step===1){
-    b='<button class="mic" id="mic1" onclick="dictar(\'mic1\',null,true)"><span class="mi">🎤</span><span class="ml">Cuenta tu problema con tu voz</span></button><p class="hint" style="margin-bottom:10px">Habla y escribiremos tu queja por ti; podrás corregirla en el paso 2.</p><h3 style="font-size:20px;color:var(--navy)">1. Datos generales</h3><label>Tipo de situación</label><select id="f-tipo"><option>'+state.tipo+'</option></select>'+
-    '<label>Nombre del establecimiento o autoridad</label><input id="f-lugar" placeholder="Ej. Liverpool, Policía municipal" value="'+(d.lugar||'')+'">'+
-    '<label>Fecha de la situación</label><input type="date" id="f-fecha" value="'+(d.fecha||'')+'">'+
-    '<label>Estado</label><input id="f-estado" placeholder="Ej. Estado de México" value="'+(d.estado||'')+'">'+
-    '<label>Municipio o alcaldía</label><input id="f-mun" placeholder="Ej. Naucalpan" value="'+(d.mun||'')+'">';
+    b='<button class="mic" id="mic1" onclick="dictar(\'mic1\',null,true)"><span class="mi">🎤</span><span class="ml">Cuenta tu problema con tu voz</span></button><p class="hint" style="margin-bottom:10px">Habla y escribiremos tu queja por ti; podrás corregirla en el paso 2.</p><h3 style="font-size:20px;color:var(--navy)">1. Datos generales</h3><label>Tipo de situación</label><select id="f-tipo"><option>'+esc(state.tipo)+'</option></select>'+
+    '<label>Nombre del establecimiento o autoridad</label><input id="f-lugar" placeholder="Ej. Liverpool, Policía municipal" value="'+esc(d.lugar)+'">'+
+    '<label>Fecha de la situación</label><input type="date" id="f-fecha" value="'+esc(d.fecha)+'">'+
+    '<label>Estado</label><input id="f-estado" placeholder="Ej. Estado de México" value="'+esc(d.estado)+'">'+
+    '<label>Municipio o alcaldía</label><input id="f-mun" placeholder="Ej. Naucalpan" value="'+esc(d.mun)+'">';
   }else if(state.step===2){
-    b='<h3 style="font-size:20px;color:var(--navy)">2. Descripción</h3><button class="mic" id="mic2" onclick="dictar('mic2','f-desc',false)"><span class="mi">🎤</span><span class="ml">Dictar con mi voz</span></button><label>¿Qué pasó?</label><textarea id="f-desc" placeholder="Cuenta los hechos en orden: qué, cuándo, dónde y quién.">'+(d.desc||'')+'</textarea><p class="hint">Escribe solo hechos. Evita datos innecesarios como contraseñas.</p>';
+    b='<h3 style="font-size:20px;color:var(--navy)">2. Descripción</h3><button class="mic" id="mic2" onclick="dictar(\'mic2\',\'f-desc\',false)"><span class="mi">🎤</span><span class="ml">Dictar con mi voz</span></button><label>¿Qué pasó?</label><textarea id="f-desc" placeholder="Cuenta los hechos en orden: qué, cuándo, dónde y quién.">'+esc(d.desc)+'</textarea><p class="hint">Escribe solo hechos. Evita datos innecesarios como contraseñas.</p>';
   }else if(state.step===3){
     var P=CATS[state.cat].pruebas.map(function(p){return '<li>'+p+'</li>'}).join('');
     b='<h3 style="font-size:20px;color:var(--navy)">3. Evidencia</h3><div class="card"><h3>Pruebas que conviene reunir</h3><ul>'+P+'</ul></div><label>¿Cuántos archivos o pruebas tienes?</label><input type="number" id="f-ev" min="0" max="20" value="'+(d.ev||0)+'"><p class="hint">En la app podrás adjuntar fotos, videos y documentos.</p>';
   }else{
-    b='<h3 style="font-size:20px;color:var(--navy)">4. Revisión</h3><div class="card"><h3>'+state.tipo+'</h3><p style="font-size:14px;line-height:1.6"><b>Lugar:</b> '+(d.lugar||'—')+'<br><b>Fecha:</b> '+(d.fecha||'—')+'<br><b>Ubicación:</b> '+(d.mun||'—')+', '+(d.estado||'—')+'<br><b>Pruebas:</b> '+(d.ev||0)+'<br><b>Descripción:</b> '+(d.desc||'—')+'</p></div>';
+    b='<h3 style="font-size:20px;color:var(--navy)">4. Revisión</h3><div class="card"><h3>'+esc(state.tipo)+'</h3><p style="font-size:14px;line-height:1.6"><b>Lugar:</b> '+esc(d.lugar||'—')+'<br><b>Fecha:</b> '+esc(d.fecha||'—')+'<br><b>Ubicación:</b> '+esc(d.mun||'—')+', '+esc(d.estado||'—')+'<br><b>Pruebas:</b> '+(d.ev||0)+'<br><b>Descripción:</b> '+esc(d.desc||'—')+'</p></div>';
   }
   document.getElementById('formBody').innerHTML=b;
   document.getElementById('nextBtn').textContent=state.step===4?'Enviar y ver mi ruta ›':'Siguiente ›';
@@ -267,16 +279,17 @@ function next(){
   if(state.step===3){d.ev=parseInt(val('f-ev'))||0}
   if(state.step<4){state.step++;renderForm();window.scrollTo(0,0);return}
   var n=String(reports.length+1234).padStart(6,'0');
+  while(reports.some(function(x){return x.id==='AMX-2026-'+n}))n=String(parseInt(n,10)+1).padStart(6,'0');
   var f=d.fecha?new Date(d.fecha+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'—';
   var r={id:'AMX-2026-'+n,tipo:state.tipo,lugar:d.lugar,cat:state.cat,fecha:f,desc:d.desc,ev:d.ev||0,status:'Recibido'};
-  reports.unshift(r);showResult(r);go('result');
+  reports.unshift(r);saveReports();showResult(r);go('result');
 }
 function showResult(r){
-  var C=CATS[r.cat];
+  var C=CATS[r.cat]||CATS.otras;
   var steps=C.pasos.map(function(p){return '<li>'+p+'</li>'}).join('');
   var ev=C.pruebas.map(function(p){return '<li>'+p+'</li>'}).join('');
   document.getElementById('resultBody').innerHTML=
-   '<div class="card"><span class="pill">Folio '+r.id+'</span><h3 style="margin-top:10px">'+r.tipo+'</h3><p style="font-size:13px;color:var(--mute)">'+r.lugar+' · '+r.fecha+'</p></div>'+
+   '<div class="card"><span class="pill">Folio '+esc(r.id)+'</span><h3 style="margin-top:10px">'+esc(r.tipo)+'</h3><p style="font-size:13px;color:var(--mute)">'+esc(r.lugar)+' · '+esc(r.fecha)+'</p></div>'+
    '<div class="card"><h3>Qué hacer ahora</h3><ul>'+steps+'</ul></div>'+
    '<div class="card"><h3>Pruebas a conservar</h3><ul>'+ev+'</ul></div>'+
    '<div class="card"><h3>Ante quién acudir</h3><p style="font-size:14px;line-height:1.5">'+C.autoridad+'</p></div>'+
@@ -289,10 +302,10 @@ function renderReports(){
   if(!reports.length){el.innerHTML='<div class="empty">Aún no tienes reportes.<br>Presenta tu primera queja desde Inicio.</div>';return}
   el.innerHTML=reports.map(function(r,i){
     var s=r.status==='Recibido'?1:2;
-    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">Folio: '+r.id+'</b><span class="pill">'+r.status+'</span></div>'+
-    '<p style="font-size:14px;margin-top:6px">'+r.tipo+'<br><span style="color:var(--mute)">'+r.lugar+'</span></p>'+
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">Folio: '+esc(r.id)+'</b><span class="pill">'+esc(r.status)+'</span></div>'+
+    '<p style="font-size:14px;margin-top:6px">'+esc(r.tipo)+'<br><span style="color:var(--mute)">'+esc(r.lugar)+'</span></p>'+
     '<div class="track"><div class="ok"><i></i>Recibido</div><div class="'+(s>1?'ok':'')+'"><i></i>En revisión</div><div><i></i>Seguimiento</div><div><i></i>Cerrado</div></div>'+
-    '<p style="font-size:13px;line-height:1.5"><b>Registro:</b> '+r.fecha+'<br><b>Descripción:</b> '+r.desc+'</p>'+
+    '<p style="font-size:13px;line-height:1.5"><b>Registro:</b> '+esc(r.fecha)+'<br><b>Descripción:</b> '+esc(r.desc)+'</p>'+
     '<button class="row" style="margin:10px 0 0" onclick="showResult(reports['+i+']);go(\'result\')"><span class="e">🧭</span><b>Ver ruta de actuación</b><span class="go">›</span></button></div>';
   }).join('');
 }
