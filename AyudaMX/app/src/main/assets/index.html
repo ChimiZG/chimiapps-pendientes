@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AyudaMX — Quejas y Denuncias</title>
+<style>
+:root{--navy:#0b2a6b;--green:#0f8a4b;--red:#d4143c;--gold:#c8962a;--blue:#2b6fd6;--bg:#eef5fd;--card:#fff;--ink:#1a2540;--mute:#6b7690;--line:#e3e9f3;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#17233b;--ink:#eaf0fb;--mute:#9aa7c2;--line:#26344f;--navy:#8fb2ff}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+.screen{display:none;flex:1;flex-direction:column;padding:16px 18px 90px}
+.screen.on{display:flex}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top h2{font-size:18px;color:var(--navy)}
+.icon-btn{border:0;background:var(--navy);color:#fff;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;line-height:1;cursor:pointer;flex:none;box-shadow:0 3px 8px rgba(11,42,107,.3)}
+.icon-btn:active{transform:scale(.94)}
+.top h2{flex:1}
+.logo{text-align:center}
+.logo svg{width:92px;height:auto}
+.logo .name{font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-1px;line-height:1}
+.logo .name b{color:var(--green)}.logo .name i{color:var(--red);font-style:normal}
+.logo .sub{font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--navy);margin-top:4px}
+.hero{background:linear-gradient(160deg,#dcebfb,#f6fbff);border-radius:0 0 28px 28px;margin:-16px -18px 16px;padding:32px 18px 22px}
+.btn{width:100%;border:0;border-radius:30px;padding:16px;font-size:17px;font-weight:700;color:#fff;background:var(--navy);cursor:pointer}
+.btn.red{background:var(--red)}
+.btn:focus-visible,.cat:focus-visible,.row:focus-visible,.icon-btn:focus-visible,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.brand{display:flex;flex-direction:column;align-items:center;margin-top:auto;padding-top:22px}
+.brand img{width:92px;height:92px;border-radius:22px;box-shadow:0 6px 16px rgba(11,42,107,.35)}
+.brand span{font-size:12px;color:var(--mute);margin-top:6px}
+.tagline{text-align:center;color:var(--mute);margin-top:12px;font-size:14px}
+h1.hi{font-size:30px;color:var(--navy);margin:8px 0 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.cat{border:0;border-radius:18px;padding:16px 12px;color:#fff;text-align:center;font:inherit;cursor:pointer;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.cat .e{font-size:38px}.cat b{font-size:15px}.cat span{font-size:12px;opacity:.9}
+.c1{background:var(--red)}.c2{background:var(--blue)}.c3{background:var(--green)}.c4{background:var(--gold)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;font:inherit;color:var(--ink);cursor:pointer}
+.row .e{font-size:24px;width:34px;text-align:center}
+.row b{display:block;font-size:15px}.row small{color:var(--mute);font-size:12px}
+.row .go{margin-left:auto;color:var(--mute);font-size:20px}
+.banner{border-radius:16px;background:var(--red);color:#fff;padding:16px;margin-bottom:14px}
+.banner b{font-size:18px;display:block}.banner span{font-size:13px;opacity:.92}
+.steps{display:flex;justify-content:space-between;margin:6px 0 18px;position:relative}
+.steps:before{content:"";position:absolute;left:8%;right:8%;top:14px;height:2px;background:var(--line)}
+.step{position:relative;text-align:center;font-size:12px;color:var(--mute);flex:1}
+.step i{display:grid;place-items:center;width:28px;height:28px;margin:0 auto 4px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-style:normal;font-weight:700}
+.step.on i{background:var(--red);border-color:var(--red);color:#fff}
+.step.done i{background:var(--green);border-color:var(--green);color:#fff}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+textarea{min-height:110px;resize:vertical}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:2px solid var(--red);background:#fff;color:var(--red);border-radius:30px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:6px}
+.mic.rec{background:var(--red);color:#fff}
+@media (prefers-reduced-motion:no-preference){.mic.rec .mi{animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.25)}}}
+.mic .mi{font-size:22px}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.pill{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#dff3e6;color:#0b6b38}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{font-size:15px;color:var(--navy);margin-bottom:8px}
+.card ul{padding-left:18px;font-size:14px;line-height:1.5}
+.track{display:flex;justify-content:space-between;margin:14px 0;font-size:12px;color:var(--mute);text-align:center}
+.track div{flex:1}.track i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;background:var(--line)}
+.track .ok i{background:var(--green)}
+.note{font-size:12px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.prof{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:none;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+nav.on{display:flex}
+.tab{border:0;background:none;font:inherit;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 12px}
+.tab span{font-size:22px}.tab.on{color:var(--red);font-weight:700}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+@media (prefers-reduced-motion:no-preference){.screen.on{animation:f .2s ease}@keyframes f{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="s-splash">
+  <div class="hero logo" id="logoSplash"></div>
+  <div style="font-size:64px;text-align:center;margin:8px 0">🛒 👮 🙋‍♀️</div>
+  <p style="text-align:center;color:var(--mute);margin:8px 0 22px">Conoce tus derechos y sabe qué hacer, con qué pruebas y ante quién presentar tu queja o denuncia.</p>
+  <button class="btn" onclick="go('home')">Comenzar ›</button>
+  <p class="tagline">Tu voz cuenta, juntos construimos<br>un México más justo</p>
+  <div class="brand"><img src="chimiapps.png" alt="Escudo de ChimiApps"><span>Una app de ChimiApps</span></div>
+</section>
+
+<section class="screen" id="s-home">
+  <div class="logo" id="logoHome" style="margin:4px 0"></div>
+  <h1 class="hi">¡Hola!</h1>
+  <p style="color:var(--mute)">¿Sobre qué situación necesitas presentar una queja o denuncia?</p>
+  <div class="grid">
+    <button class="cat c1" onclick="pick('tiendas')"><div class="e">🛒</div><b>Tiendas departamentales</b><span>compras, garantías, etc.</span></button>
+    <button class="cat c2" onclick="pick('autoridades')"><div class="e">👮</div><b>Autoridades y policías</b><span>detención, infracciones, abusos, etc.</span></button>
+    <button class="cat c3" onclick="pick('servicios')"><div class="e">🏢</div><b>Servicios y establecimientos</b><span>comercios, restaurantes, servicios, etc.</span></button>
+    <button class="cat c4" onclick="pick('otras')"><div class="e">👥</div><b>Otras situaciones</b><span>otros temas</span></button>
+  </div>
+  <button class="row" onclick="go('reports')"><span class="e">🔎</span><b>Consultar mis reportes</b><span class="go">›</span></button>
+</section>
+
+<section class="screen" id="s-types">
+  <div class="top"><button class="icon-btn" aria-label="Volver a la pantalla anterior" onclick="go('home')">&#8592;</button><h2>Tipo de queja o denuncia</h2></div>
+  <div class="banner" id="typeBanner"></div>
+  <div id="typeList"></div>
+</section>
+
+<section class="screen" id="s-form">
+  <div class="top"><button class="icon-btn" aria-label="Volver a la pantalla anterior" onclick="back()">&#8592;</button><h2>Realizar queja o denuncia</h2></div>
+  <div class="steps" id="steps"></div>
+  <div id="formBody"></div>
+  <button class="btn red" id="nextBtn" style="margin-top:20px" onclick="next()">Siguiente ›</button>
+</section>
+
+<section class="screen" id="s-result">
+  <div class="top"><button class="icon-btn" aria-label="Cerrar" onclick="go('home')">✕</button><h2>Tu ruta de actuación</h2></div>
+  <div id="resultBody"></div>
+</section>
+
+<section class="screen" id="s-reports">
+  <div class="top"><button class="icon-btn" aria-label="Volver a la pantalla anterior" onclick="go('home')">&#8592;</button><h2>Mis reportes</h2></div>
+  <div id="reportList"></div>
+</section>
+
+<section class="screen" id="s-info">
+  <div class="top"><button class="icon-btn" aria-label="Volver a la pantalla anterior" onclick="go('home')">&#8592;</button><h2>Información y guías</h2></div>
+  <div class="card"><h3>Antes de presentar tu queja</h3><ul><li>Guarda tickets, facturas, contratos y capturas de pantalla.</li><li>Anota fecha, hora, lugar y nombres o placas.</li><li>Pide por escrito la respuesta de la empresa o autoridad.</li><li>Si es posible, graba o fotografía lo ocurrido; en tu entorno público es válido documentar.</li></ul></div>
+  <div class="card"><h3>Preguntas frecuentes</h3><ul><li><b>¿Esto es asesoría legal?</b> Es orientación general. Para tu caso concreto consulta a un abogado o defensoría pública.</li><li><b>¿Garantizan resultados?</b> No. Te ayudamos a entender tu situación y actuar con información.</li><li><b>¿Dónde van mis datos?</b> En este prototipo se quedan en tu dispositivo.</li></ul></div>
+</section>
+
+<section class="screen" id="s-profile">
+  <div class="top"><div style="flex:1"></div><button class="icon-btn" aria-label="Cerrar" onclick="go('home')">✕</button></div>
+  <div class="prof"><div class="avatar">A</div><div><b style="font-size:18px">Ana Torres</b><br><a href="#" style="color:var(--blue);font-size:14px" onclick="return false">Ver mi perfil ›</a></div></div>
+  <button class="row" onclick="go('reports')"><span class="e">📄</span><b>Mis reportes</b><span class="go">›</span></button>
+  <button class="row" onclick="alert('No tienes notificaciones nuevas.')"><span class="e">🔔</span><b>Notificaciones</b><span class="go">›</span></button>
+  <button class="row" onclick="go('info')"><span class="e">ℹ️</span><b>Información y guías</b><span class="go">›</span></button>
+  <button class="row" onclick="go('info')"><span class="e">❓</span><b>Preguntas frecuentes</b><span class="go">›</span></button>
+  <button class="row" onclick="alert('Contacto: ayuda@ayudamx.example (ejemplo)')"><span class="e">📞</span><b>Contacto</b><span class="go">›</span></button>
+  <button class="row" onclick="alert('Configuración disponible en la versión de la app.')"><span class="e">⚙️</span><b>Configuración</b><span class="go">›</span></button>
+  <button class="row" onclick="go('splash')" style="color:var(--red)"><span class="e">🚪</span><b>Cerrar sesión</b></button>
+</section>
+
+<nav id="nav">
+  <button class="tab on" data-t="home" onclick="go('home')"><span>🏠</span>Inicio</button>
+  <button class="tab" data-t="reports" onclick="go('reports')"><span>📄</span>Mis reportes</button>
+  <button class="tab" data-t="info" onclick="go('info')"><span>ℹ️</span>Información</button>
+  <button class="tab" data-t="profile" onclick="go('profile')"><span>👤</span>Perfil</button>
+</nav>
+</div>
+
+<script>
+var LOGO='<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70 A50 50 0 0 1 40 14" stroke="#0f8a4b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M80 14 A50 50 0 0 1 110 70" stroke="#d4143c" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="60" cy="30" r="11" fill="#0b2a6b"/><path d="M40 70 Q40 44 60 44 Q80 44 80 70Z" fill="#0b2a6b"/><circle cx="34" cy="40" r="7" fill="#0f8a4b"/><circle cx="86" cy="40" r="7" fill="#d4143c"/></svg><div class="name">Ayuda<b>M</b><i>X</i></div><div class="sub">QUEJAS Y DENUNCIAS</div>';
+document.getElementById('logoSplash').innerHTML=LOGO;
+document.getElementById('logoHome').innerHTML=LOGO;
+
+var CATS={
+ tiendas:{t:'Tiendas departamentales',c:'var(--red)',d:'Selecciona el tipo de situación que deseas reportar',
+  autoridad:'PROFECO (Procuraduría Federal del Consumidor)',base:'Ley Federal de Protección al Consumidor',
+  items:[['🛡️','No respetan una garantía','Producto con falla y no hacen válida la garantía.'],['📦','Problemas con devoluciones','No aceptan devolución o reembolsos.'],['💲','Cobros indebidos','Cargos no reconocidos o incorrectos.'],['📰','Publicidad engañosa','Ofertas, promociones o información falsa.'],['🙍','Mal trato o discriminación','Por parte del personal de la tienda.'],['⋯','Otro','Cualquier otra situación en tiendas departamentales.']],
+  pruebas:['Ticket, factura o comprobante de pago','Fotos o video del producto y su falla','Capturas de la publicidad u oferta','Garantía impresa y correos o chats con la tienda'],
+  pasos:['Reclama primero por escrito a la tienda y pide folio de atención.','Si no responde, presenta tu queja ante PROFECO con tus pruebas.','Conserva todos los folios y respuestas.']},
+ autoridades:{t:'Autoridades y policías',c:'var(--blue)',d:'Selecciona el tipo de situación que deseas reportar',
+  autoridad:'Órgano de control o asuntos internos de la corporación, y Comisión de Derechos Humanos (nacional o estatal)',base:'Constitución (arts. 14, 16 y 21) y leyes de responsabilidades y de derechos humanos aplicables',
+  items:[['🚔','Detención sin explicación','No te informaron el motivo.'],['🧾','Infracción o multa indebida','Cobro sin sustento o sin boleta.'],['✋','Abuso de autoridad','Maltrato, amenazas o extorsión.'],['🎥','Revisión o cateo irregular','Sin identificación o sin motivo.'],['⋯','Otro','Cualquier otra situación con autoridades.']],
+  pruebas:['Nombre, número de placa, patrulla o unidad','Fecha, hora y lugar exactos','Fotos, videos o testigos con datos de contacto','Boleta, folio o cualquier documento entregado'],
+  pasos:['Si hay riesgo para tu integridad, busca ayuda de inmediato (911).','Presenta queja ante asuntos internos u órgano de control y/o ante la Comisión de Derechos Humanos.','Si hay un delito (extorsión, lesiones), presenta denuncia ante la Fiscalía.']},
+ servicios:{t:'Servicios y establecimientos',c:'var(--green)',d:'Selecciona el tipo de situación que deseas reportar',
+  autoridad:'PROFECO y, según el caso, autoridad sanitaria o municipal',base:'Ley Federal de Protección al Consumidor',
+  items:[['🍽️','Cobros o cuentas abusivas','Cargos no pactados o propinas obligadas.'],['🔧','Servicio mal prestado','No cumplieron lo contratado.'],['📰','Información engañosa','Precios o condiciones distintas.'],['🙍','Discriminación','Te negaron el servicio.'],['⋯','Otro','Cualquier otra situación.']],
+  pruebas:['Comprobante de pago o cotización','Contrato o acuerdo por escrito','Fotos del lugar o del servicio','Mensajes con el establecimiento'],
+  pasos:['Pide hablar con el responsable y solicita su respuesta por escrito.','Presenta queja ante PROFECO o la autoridad competente.','Guarda folios y comprobantes.']},
+ otras:{t:'Otras situaciones',c:'var(--gold)',d:'Cuéntanos tu caso y te orientamos',
+  autoridad:'Se determina según los hechos',base:'Por definir según los hechos',
+  items:[['📝','Describir mi situación','Cuéntanos qué ocurrió.']],
+  pruebas:['Cualquier documento, foto o mensaje relacionado','Fechas, lugares y nombres de las personas involucradas'],
+  pasos:['Describe lo ocurrido con el mayor detalle posible.','Con esos datos se sugiere la instancia competente.','Considera consultar a un abogado o defensoría pública.']}
+};
+
+var state={cat:null,tipo:null,step:1,data:{},prev:'home'};
+var reports=[{id:'AMX-2026-001234',tipo:'No respetan una garantía',lugar:'Tienda departamental',cat:'tiendas',fecha:'15 de octubre de 2026',desc:'Compré un producto que salió con falla y la tienda no quiere hacer válida la garantía aunque aún está vigente.',ev:3,status:'En revisión'}];
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  document.getElementById('s-'+id).classList.add('on');
+  var nav=document.getElementById('nav');
+  var showNav=['home','reports','info','profile'].indexOf(id)>-1;
+  nav.classList.toggle('on',showNav);
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.t===id)});
+  if(id==='reports')renderReports();
+  window.scrollTo(0,0);
+}
+function pick(c){
+  state.cat=c;var C=CATS[c];
+  var b=document.getElementById('typeBanner');
+  b.style.background=C.c;b.innerHTML='<b>'+C.t+'</b><span>'+C.d+'</span>';
+  var h='';
+  C.items.forEach(function(it,i){h+='<button class="row" onclick="start('+i+')"><span class="e">'+it[0]+'</span><span><b>'+it[1]+'</b><small>'+it[2]+'</small></span><span class="go">›</span></button>'});
+  document.getElementById('typeList').innerHTML=h;
+  go('types');
+}
+function start(i){state.tipo=CATS[state.cat].items[i][1];state.step=1;state.data={};renderForm();go('form')}
+function back(){if(state.step>1){state.step--;renderForm()}else go('types')}
+function renderForm(){
+  var names=['Datos','Descripción','Evidencia','Revisión'],h='';
+  names.forEach(function(n,i){var k=i+1;h+='<div class="step '+(k<state.step?'done':k===state.step?'on':'')+'"><i>'+(k<state.step?'✓':k)+'</i>'+n+'</div>'});
+  document.getElementById('steps').innerHTML=h;
+  var d=state.data,b='';
+  if(state.step===1){
+    b='<button class="mic" id="mic1" onclick="dictar(\'mic1\',null,true)"><span class="mi">🎤</span><span class="ml">Cuenta tu problema con tu voz</span></button><p class="hint" style="margin-bottom:10px">Habla y escribiremos tu queja por ti; podrás corregirla en el paso 2.</p><h3 style="font-size:20px;color:var(--navy)">1. Datos generales</h3><label>Tipo de situación</label><select id="f-tipo"><option>'+state.tipo+'</option></select>'+
+    '<label>Nombre del establecimiento o autoridad</label><input id="f-lugar" placeholder="Ej. Liverpool, Policía municipal" value="'+(d.lugar||'')+'">'+
+    '<label>Fecha de la situación</label><input type="date" id="f-fecha" value="'+(d.fecha||'')+'">'+
+    '<label>Estado</label><input id="f-estado" placeholder="Ej. Estado de México" value="'+(d.estado||'')+'">'+
+    '<label>Municipio o alcaldía</label><input id="f-mun" placeholder="Ej. Naucalpan" value="'+(d.mun||'')+'">';
+  }else if(state.step===2){
+    b='<h3 style="font-size:20px;color:var(--navy)">2. Descripción</h3><button class="mic" id="mic2" onclick="dictar('mic2','f-desc',false)"><span class="mi">🎤</span><span class="ml">Dictar con mi voz</span></button><label>¿Qué pasó?</label><textarea id="f-desc" placeholder="Cuenta los hechos en orden: qué, cuándo, dónde y quién.">'+(d.desc||'')+'</textarea><p class="hint">Escribe solo hechos. Evita datos innecesarios como contraseñas.</p>';
+  }else if(state.step===3){
+    var P=CATS[state.cat].pruebas.map(function(p){return '<li>'+p+'</li>'}).join('');
+    b='<h3 style="font-size:20px;color:var(--navy)">3. Evidencia</h3><div class="card"><h3>Pruebas que conviene reunir</h3><ul>'+P+'</ul></div><label>¿Cuántos archivos o pruebas tienes?</label><input type="number" id="f-ev" min="0" max="20" value="'+(d.ev||0)+'"><p class="hint">En la app podrás adjuntar fotos, videos y documentos.</p>';
+  }else{
+    b='<h3 style="font-size:20px;color:var(--navy)">4. Revisión</h3><div class="card"><h3>'+state.tipo+'</h3><p style="font-size:14px;line-height:1.6"><b>Lugar:</b> '+(d.lugar||'—')+'<br><b>Fecha:</b> '+(d.fecha||'—')+'<br><b>Ubicación:</b> '+(d.mun||'—')+', '+(d.estado||'—')+'<br><b>Pruebas:</b> '+(d.ev||0)+'<br><b>Descripción:</b> '+(d.desc||'—')+'</p></div>';
+  }
+  document.getElementById('formBody').innerHTML=b;
+  document.getElementById('nextBtn').textContent=state.step===4?'Enviar y ver mi ruta ›':'Siguiente ›';
+}
+var VOZ={btn:null,target:null,go:false,base:''};
+function micUI(on){
+  if(!VOZ.btn)return;var b=document.getElementById(VOZ.btn);if(!b)return;
+  b.classList.toggle('rec',on);
+  b.querySelector('.ml').textContent=on?'Escuchando… toca para detener':(VOZ.go?'Cuenta tu problema con tu voz':'Dictar con mi voz');
+}
+function guardarDesc(t){state.data.desc=t}
+function aplicarTexto(t,final){
+  var txt=(VOZ.base?VOZ.base+' ':'')+t;
+  if(VOZ.target){var e=document.getElementById(VOZ.target);if(e)e.value=txt}
+  if(final){
+    guardarDesc(txt.trim());
+    if(VOZ.go){VOZ.go=false;state.data.lugar=val('f-lugar');state.data.fecha=val('f-fecha');state.data.estado=val('f-estado');state.data.mun=val('f-mun');state.step=2;renderForm();window.scrollTo(0,0)}
+  }
+}
+function dictar(btn,target,go){
+  if(VOZ.active){stopVoz();return}
+  VOZ.btn=btn;VOZ.target=target||'f-desc';VOZ.go=!!go;
+  VOZ.base=go?(state.data.desc||''):(val(VOZ.target)||'');
+  VOZ.active=true;micUI(true);
+  if(window.AndroidVoice){AndroidVoice.start();return}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){VOZ.active=false;micUI(false);alert('Tu dispositivo no permite dictado por voz. Puedes escribir tu queja.');return}
+  var r=new SR();r.lang='es-MX';r.interimResults=true;r.continuous=false;VOZ.rec=r;
+  r.onresult=function(ev){var t='',fin=false;for(var i=0;i<ev.results.length;i++){t+=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin=true}aplicarTexto(t,fin)};
+  r.onerror=function(){onVoiceError('No se pudo escuchar. Revisa el permiso del micrófono e inténtalo de nuevo.')};
+  r.onend=function(){VOZ.active=false;micUI(false)};
+  r.start();
+}
+function stopVoz(){
+  if(window.AndroidVoice){AndroidVoice.stop()}else if(VOZ.rec){VOZ.rec.stop()}
+  VOZ.active=false;micUI(false);
+}
+function onVoicePartial(t){aplicarTexto(t,false)}
+function onVoiceResult(t){VOZ.active=false;micUI(false);aplicarTexto(t,true)}
+function onVoiceEnd(){VOZ.active=false;micUI(false)}
+function onVoiceError(m){VOZ.active=false;micUI(false);alert(m)}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function next(){
+  var d=state.data;
+  if(state.step===1){d.lugar=val('f-lugar');d.fecha=val('f-fecha');d.estado=val('f-estado');d.mun=val('f-mun');if(!d.lugar){alert('Escribe el nombre del establecimiento o autoridad.');return}}
+  if(state.step===2){d.desc=val('f-desc');if(d.desc.length<15){alert('Describe los hechos con un poco más de detalle.');return}}
+  if(state.step===3){d.ev=parseInt(val('f-ev'))||0}
+  if(state.step<4){state.step++;renderForm();window.scrollTo(0,0);return}
+  var n=String(reports.length+1234).padStart(6,'0');
+  var f=d.fecha?new Date(d.fecha+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'—';
+  var r={id:'AMX-2026-'+n,tipo:state.tipo,lugar:d.lugar,cat:state.cat,fecha:f,desc:d.desc,ev:d.ev||0,status:'Recibido'};
+  reports.unshift(r);showResult(r);go('result');
+}
+function showResult(r){
+  var C=CATS[r.cat];
+  var steps=C.pasos.map(function(p){return '<li>'+p+'</li>'}).join('');
+  var ev=C.pruebas.map(function(p){return '<li>'+p+'</li>'}).join('');
+  document.getElementById('resultBody').innerHTML=
+   '<div class="card"><span class="pill">Folio '+r.id+'</span><h3 style="margin-top:10px">'+r.tipo+'</h3><p style="font-size:13px;color:var(--mute)">'+r.lugar+' · '+r.fecha+'</p></div>'+
+   '<div class="card"><h3>Qué hacer ahora</h3><ul>'+steps+'</ul></div>'+
+   '<div class="card"><h3>Pruebas a conservar</h3><ul>'+ev+'</ul></div>'+
+   '<div class="card"><h3>Ante quién acudir</h3><p style="font-size:14px;line-height:1.5">'+C.autoridad+'</p></div>'+
+   '<div class="card"><h3>Fundamento de referencia</h3><p style="font-size:14px;line-height:1.5">'+C.base+'</p></div>'+
+   '<div class="note">Orientación general, no sustituye la asesoría de un abogado. Verifica siempre la normativa vigente y los requisitos de la instancia. No se garantiza un resultado.</div>'+
+   '<button class="btn" style="margin-top:14px" onclick="go(\'reports\')">Ver mis reportes ›</button>';
+}
+function renderReports(){
+  var el=document.getElementById('reportList');
+  if(!reports.length){el.innerHTML='<div class="empty">Aún no tienes reportes.<br>Presenta tu primera queja desde Inicio.</div>';return}
+  el.innerHTML=reports.map(function(r,i){
+    var s=r.status==='Recibido'?1:2;
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">Folio: '+r.id+'</b><span class="pill">'+r.status+'</span></div>'+
+    '<p style="font-size:14px;margin-top:6px">'+r.tipo+'<br><span style="color:var(--mute)">'+r.lugar+'</span></p>'+
+    '<div class="track"><div class="ok"><i></i>Recibido</div><div class="'+(s>1?'ok':'')+'"><i></i>En revisión</div><div><i></i>Seguimiento</div><div><i></i>Cerrado</div></div>'+
+    '<p style="font-size:13px;line-height:1.5"><b>Registro:</b> '+r.fecha+'<br><b>Descripción:</b> '+r.desc+'</p>'+
+    '<button class="row" style="margin:10px 0 0" onclick="showResult(reports['+i+']);go(\'result\')"><span class="e">🧭</span><b>Ver ruta de actuación</b><span class="go">›</span></button></div>';
+  }).join('');
+}
+</script>
+</body>
+</html>
